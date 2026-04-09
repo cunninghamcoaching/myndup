@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workshop Finder</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --coral: #ED8273;
+    --coral-hover: #e56f5e;
+    --mint: #B8D4D1;
+    --navy: #2c3e5a;
+    --navy-light: #3d5275;
+    --slate: #5a6e8a;
+    --slate-light: #6b7a8d;
+    --warm-white: #f8f6f3;
+    --cream: #f0ece4;
+    --border: #e4dfd7;
+    --white: #ffffff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--warm-white);
+    color: var(--navy);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Header */
+  .header {
+    background: var(--white);
+    padding: 2rem 1.5rem 1.5rem;
+    text-align: center;
+    border-bottom: 1px solid var(--cream);
+  }
+
+  .logo {
+    font-family: 'Inter', sans-serif;
+    font-weight: 300;
+    font-size: 2rem;
+    letter-spacing: 0.04em;
+    display: inline-flex;
+    align-items: baseline;
+  }
+  .logo-mynd { color: var(--coral); }
+  .logo-up { color: var(--mint); }
+
+  /* Main */
+  .main {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 2.5rem 1.25rem 3rem;
+  }
+
+  .intro {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  .intro h1 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 600;
+    font-size: 2rem;
+    color: var(--navy);
+    margin-bottom: 0.6rem;
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+  }
+
+  .intro p {
+    color: var(--slate-light);
+    font-size: 0.98rem;
+    line-height: 1.6;
+  }
+
+  /* Search box */
+  .search-box {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 16px rgba(44, 62, 90, 0.06);
+    border: 1px solid var(--border);
+    margin-bottom: 1.75rem;
+  }
+
+  .search-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--slate);
+    margin-bottom: 0.6rem;
+    display: block;
+  }
+
+  .search-input {
+    width: 100%;
+    border: 2px solid var(--border);
+    border-radius: 18px;
+    padding: 1rem 1.25rem;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.95rem;
+    color: var(--navy);
+    background: var(--warm-white);
+    resize: none;
+    min-height: 72px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-input:focus { border-color: var(--coral); }
+  .search-input::placeholder { color: #b0a99e; }
+
+  .examples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.75rem;
+  }
+
+  .example-chip {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.78rem;
+    color: var(--slate);
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .example-chip:hover {
+    background: #fce0db;
+    border-color: var(--coral);
+    color: var(--navy);
+  }
+
+  .search-btn {
+    display: block;
+    margin: 1rem auto 0;
+    padding: 0.85rem 2.25rem;
+    background: var(--coral);
+    color: white;
+    border: none;
+    border-radius: 999px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 2px 8px rgba(237, 130, 115, 0.25);
+  }
+  .search-btn:hover {
+    background: var(--coral-hover);
+    transform: translateY(-1px);
+  }
+
+  /* Results */
+  .no-match {
+    text-align: center;
+    padding: 2rem 1.25rem;
+    background: var(--white);
+    border-radius: 20px;
+    border: 1px solid var(--border);
+  }
+  .no-match h3 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 0.4rem;
+    letter-spacing: -0.01em;
+  }
+  .no-match p {
+    color: var(--slate-light);
+    font-size: 0.92rem;
+    line-height: 1.6;
+  }
+
+  .result-card {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 12px rgba(44, 62, 90, 0.04);
+    animation: fadeUp 0.4s ease-out forwards;
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .match-badge {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    padding: 0.25rem 0.6rem;
+    border-radius: 5px;
+    margin-bottom: 0.6rem;
+  }
+  .match-strong { background: #e8f5e8; color: #3a7a3a; }
+  .match-good { background: #fef3e2; color: #9a7030; }
+  .match-possible { background: #f0f0f0; color: #666; }
+
+  .result-name {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 600;
+    font-size: 1.35rem;
+    color: var(--navy);
+    margin-bottom: 0.2rem;
+    letter-spacing: -0.01em;
+  }
+
+  .result-tagline {
+    font-size: 0.85rem;
+    color: var(--coral);
+    font-weight: 500;
+    font-style: italic;
+    margin-bottom: 0.7rem;
+  }
+
+  .result-why {
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--navy);
+    margin-bottom: 0.85rem;
+  }
+
+  .result-outcomes {
+    background: var(--warm-white);
+    border-radius: 12px;
+    padding: 0.85rem 1rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .result-outcomes-title {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--slate);
+    margin-bottom: 0.4rem;
+  }
+
+  .result-outcomes ul { list-style: none; }
+
+  .result-outcomes li {
+    font-size: 0.84rem;
+    color: var(--navy);
+    padding: 0.15rem 0 0.15rem 1.1rem;
+    position: relative;
+    line-height: 1.5;
+  }
+
+  .result-outcomes li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--coral);
+    font-weight: 600;
+  }
+
+  .result-cta {
+    display: inline-block;
+    padding: 0.65rem 1.5rem;
+    background: var(--coral);
+    color: white;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 2px 8px rgba(237, 130, 115, 0.25);
+    transition: all 0.2s;
+  }
+  .result-cta:hover {
+    background: var(--coral-hover);
+    transform: translateY(-1px);
+  }
+
+  /* Reviews */
+  .reviews-section {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .reviews-header {
+    text-align: center;
+    margin-bottom: 1.25rem;
+  }
+
+  .reviews-eyebrow {
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--slate);
+    margin-bottom: 0.35rem;
+  }
+
+  .reviews-title {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 600;
+    font-size: 1.35rem;
+    color: var(--navy);
+    letter-spacing: -0.01em;
+  }
+
+  .review-card {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 12px rgba(44, 62, 90, 0.04);
+    margin-bottom: 1rem;
+    animation: fadeUp 0.4s ease-out forwards;
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  .review-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .review-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--navy);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+
+  .review-name {
+    font-weight: 600;
+    color: var(--navy);
+    font-size: 0.95rem;
+  }
+
+  .review-role {
+    color: var(--slate-light);
+    font-size: 0.8rem;
+  }
+
+  .review-linkedin {
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+
+  .review-quote {
+    font-size: 0.88rem;
+    line-height: 1.7;
+    color: var(--navy);
+    font-style: italic;
+  }
+
+  .review-quote + .review-quote {
+    margin-top: 0.5rem;
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    padding: 1.5rem 0 0;
+    color: var(--slate-light);
+    font-size: 0.78rem;
+    border-top: 1px solid var(--border);
+    margin-top: 1.5rem;
+  }
+
+  @media (max-width: 600px) {
+    .intro h1 { font-size: 1.65rem; }
+    .main { padding: 2rem 1rem 2.5rem; }
+    .search-box { padding: 1.25rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <span class="logo-mynd">MYND</span><span class="logo-up">UP</span>
+  </div>
+</div>
+
+<div class="main">
+  <div class="intro">
+    <h1>Find the right workshop for your client</h1>
+    <p>Describe what your client is looking for and we'll match it to available workshops.</p>
+  </div>
+
+  <div class="search-box">
+    <label class="search-label">What does your client need?</label>
+    <textarea
+      class="search-input"
+      id="query"
+      placeholder="e.g. 'Our managers struggle with giving feedback' or 'We need something for our offsite on team dynamics'"
+    ></textarea>
+    <div class="examples" id="examples"></div>
+    <button class="search-btn" onclick="findWorkshops()">Find Workshops</button>
+  </div>
+
+  <div id="results"></div>
+</div>
+
+<script>
+const WORKSHOPS = [
+  {
+    name: "Confidence & Presence at Work",
+    tagline: "Lead with clarity, own your space, and show up as yourself.",
+    outcomes: [
+      "Mindset shift from self-doubt to self-trust",
+      "Practical tools to speak with clarity in meetings, 1:1s and group settings",
+      "More presence, impact, and confidence in everyday interactions"
+    ],
+    why: "This session is designed for exactly this — helping people reconnect with their value, find their voice, and show up with more clarity and presence in professional settings.",
+    tags: ["confidence", "presence", "imposter", "self-doubt", "speaking up", "inner critic", "visibility", "voice", "clarity", "assertive", "executive presence", "gravitas", "public speaking", "nerves", "anxiety", "show up", "speak up", "meetings", "quiet", "shy", "uncertain", "brave", "bold", "credibility", "taken seriously", "own your space"]
+  },
+  {
+    name: "DiSC Communication",
+    tagline: "Build self-awareness. Communicate with clarity.",
+    outcomes: [
+      "Stronger manager and team performance through improved behavioural awareness",
+      "Greater psychological safety and trust through better communication",
+      "Enhanced collaboration across departments and diverse working styles"
+    ],
+    why: "DiSC gives teams a shared language for understanding how they communicate and work together. It's one of the most impactful sessions for improving team dynamics and reducing friction.",
+    tags: ["communication", "team dynamics", "disc", "personality", "behaviour", "behavior", "collaboration", "conflict", "misunderstanding", "team building", "offsite", "working styles", "psychological safety", "trust", "cross-functional", "team culture", "tension", "friction", "different styles", "clash", "not getting along", "siloed", "silos", "departments", "alignment"]
+  },
+  {
+    name: "Coaching Skills for Managers",
+    tagline: "Empower your leaders to coach, not command.",
+    outcomes: [
+      "Increased ability to motivate, guide, and develop team members",
+      "Enhanced leadership presence through active listening and impactful questioning",
+      "Stronger performance and engagement through developmental conversations"
+    ],
+    why: "This equips managers with practical coaching tools, active listening, feedback techniques, and developmental conversations, so they can lead with clarity and curiosity rather than control.",
+    tags: ["manager", "leadership", "coaching", "feedback", "one-on-one", "1:1", "new manager", "people management", "delegation", "accountability", "trust", "first-time manager", "developing people", "mentoring", "difficult conversations", "performance review", "promoted", "new leader", "team lead", "lead through coaching", "empower", "micromanaging", "micromanagement", "developing talent", "growing people"]
+  },
+  {
+    name: "Work-life Balance",
+    tagline: "Redefine success. Reclaim your energy. Design a life that works as one.",
+    outcomes: [
+      "Clarity on what work-life harmonisation looks like for you",
+      "Tools to set realistic boundaries and manage energy proactively",
+      "A mindset that supports sustainable performance and wellbeing"
+    ],
+    why: "This session tackles the root causes of overwork and helps participants build sustainable strategies for protecting their energy and setting realistic boundaries.",
+    tags: ["burnout", "stress", "work-life balance", "wellbeing", "wellness", "energy", "boundaries", "overwork", "exhaustion", "sustainable", "resilience", "mental health", "overwhelm", "self-care", "tired", "burned out", "always on", "long hours", "workload", "capacity", "hybrid", "remote work", "disconnect", "switch off"]
+  },
+  {
+    name: "Journaling for Growth",
+    tagline: "Create space to reflect. Build habits that shift mindset and behaviour.",
+    outcomes: [
+      "Journaling techniques for clarity, resilience, and growth",
+      "A personal reflection habit to support mindset shifts",
+      "Increased emotional awareness and self-leadership under pressure"
+    ],
+    why: "Journaling is a powerful tool for building self-awareness, managing overwhelm, and creating space for reflection, especially in high-pressure environments.",
+    tags: ["journaling", "reflection", "mindset", "self-awareness", "personal development", "habits", "emotional intelligence", "clarity", "growth", "resilience", "wellbeing", "self-leadership", "mindfulness", "introspection", "reflective practice", "creative", "writing", "thinking", "slow down", "perspective"]
+  },
+  {
+    name: "Mastering Motivation",
+    tagline: "Understand what drives your people and how to sustain it.",
+    outcomes: [
+      "Understand intrinsic vs extrinsic motivation and how to leverage both",
+      "Tools to re-energise disengaged teams",
+      "Strategies to sustain motivation through change and uncertainty"
+    ],
+    why: "This session goes beyond surface-level incentives to explore what really drives people. It's ideal for teams experiencing low energy, disengagement, or a sense of going through the motions.",
+    tags: ["motivation", "engagement", "disengagement", "morale", "purpose", "drive", "apathy", "quiet quitting", "retention", "energy", "inspiration", "meaning", "autonomy", "recognition", "incentives", "unmotivated", "flat", "low energy", "checked out", "going through the motions", "purpose", "bored", "stagnant", "enthusiasm"]
+  },
+  {
+    name: "Active Listening",
+    tagline: "Hear what's really being said. Build trust through presence.",
+    outcomes: [
+      "Deeper awareness of listening habits and blind spots",
+      "Practical techniques for focused, empathetic listening",
+      "Stronger relationships and trust through better conversations"
+    ],
+    why: "Active listening is the foundation of every good working relationship. This session builds practical skills for hearing what's really being said and creating more honest, productive conversations.",
+    tags: ["listening", "active listening", "communication", "empathy", "trust", "relationships", "conversations", "feedback", "understanding", "presence", "1:1", "meetings", "difficult conversations", "rapport", "not listening", "talked over", "misunderstood", "really hear", "connected", "connection"]
+  }
+];
+
+const EXAMPLES = [
+  "Our team has communication issues",
+  "New managers need leadership skills",
+  "People seem burned out",
+  "Boost team morale and motivation",
+  "Help people speak up in meetings",
+  "We need something for a team offsite",
+  "Managers struggle with giving feedback"
+];
+
+const REVIEWS = [
+  {
+    initial: "I",
+    name: "Iole Matthews FRSA",
+    role: "MYNDUP Coaching / Consulting",
+    quotes: [
+      "It's been an absolute joy to work with Padraic! Over the last year he has delivered workshops that have been incredibly well structured, engaging and adapted effectively across different teams and contexts. What has impressed me most has been his consultative approach, he took time to understand the programme context, team dynamics and objectives before designing client sessions.",
+      "It's been so easy to work with him as he has felt like a genuine extension of the team rather than an external provider. I would wholeheartedly recommend him to any People Team looking for a brilliant facilitator, consultant or coach."
+    ]
+  },
+  {
+    initial: "M",
+    name: "Melissa Cunningham",
+    role: "Team Lead at AIB",
+    quotes: [
+      "As part of our female leadership community at AIB, we invited Padraic to design and deliver a session on Confidence and Presence at work. Before the session, Padraic spent time understanding the group, the challenges we face and how confidence actually shows up in our daily work.",
+      "All 12 feedback responses rated the session 5/5 for overall satisfaction, relevance and likelihood to recommend. Padraic is a highly collaborative partner and we're already discussing follow up workshops. I'd highly recommend him to any organisation looking for high impact leadership development."
+    ]
+  }
+];
+
+// Render example chips
+const examplesContainer = document.getElementById('examples');
+EXAMPLES.forEach(ex => {
+  const chip = document.createElement('span');
+  chip.className = 'example-chip';
+  chip.textContent = ex;
+  chip.onclick = () => {
+    document.getElementById('query').value = ex;
+    findWorkshops();
+  };
+  examplesContainer.appendChild(chip);
+});
+
+// Scoring function
+function scoreWorkshop(workshop, queryLower) {
+  const queryWords = queryLower.split(/\s+/).filter(w => w.length > 2);
+  let score = 0;
+
+  for (const tag of workshop.tags) {
+    const tagLower = tag.toLowerCase();
+    if (queryLower.includes(tagLower)) {
+      score += tagLower.split(/\s+/).length > 1 ? 15 : 10;
+    }
+    for (const word of queryWords) {
+      if (tagLower.includes(word) && word.length > 3) {
+        score += 3;
+      }
+    }
+  }
+
+  const nameLower = workshop.name.toLowerCase();
+  for (const word of queryWords) {
+    if (nameLower.includes(word) && word.length > 3) score += 8;
+  }
+
+  return score;
+}
+
+function findWorkshops() {
+  const query = document.getElementById('query').value.trim();
+  if (!query) return;
+
+  const queryLower = query.toLowerCase();
+  const scored = WORKSHOPS
+    .map(w => ({ workshop: w, score: scoreWorkshop(w, queryLower) }))
+    .filter(s => s.score > 5)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3);
+
+  const resultsDiv = document.getElementById('results');
+
+  if (scored.length === 0) {
+    resultsDiv.innerHTML = `
+      <div class="no-match">
+        <h3>No direct match found</h3>
+        <p>The current catalogue doesn't have an obvious fit for that. But Padraic often tailors sessions, reach out directly to discuss what might work.</p>
+      </div>
+    `;
+    return;
+  }
+
+  const linkedinSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="#0A66C2"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>';
+
+  const resultsHtml = scored.map((s, i) => {
+    const w = s.workshop;
+    const matchLevel = s.score >= 20 ? 'strong' : s.score >= 10 ? 'good' : 'possible';
+    const matchLabel = matchLevel === 'strong' ? 'Strong match' : matchLevel === 'good' ? 'Good match' : 'Possible fit';
+    const mailBody = `Hi Padraic,%0D%0A%0D%0AWe're interested in your "${w.name}" workshop for a client.%0D%0A%0D%0AHere's what they're looking for: ${encodeURIComponent(query)}%0D%0A%0D%0ACould we set up a quick call to discuss?%0D%0A%0D%0AThanks`;
+    return `
+      <div class="result-card" style="animation-delay: ${i * 0.1}s">
+        <span class="match-badge match-${matchLevel}">${matchLabel}</span>
+        <h2 class="result-name">${w.name}</h2>
+        <div class="result-tagline">${w.tagline}</div>
+        <p class="result-why">${w.why}</p>
+        <div class="result-outcomes">
+          <div class="result-outcomes-title">Key outcomes</div>
+          <ul>${w.outcomes.map(o => `<li>${o}</li>`).join('')}</ul>
+        </div>
+        <a class="result-cta" href="mailto:padraic@cunninghamcoaching.co?subject=Workshop enquiry: ${encodeURIComponent(w.name)}&body=${mailBody}">Enquire about this workshop</a>
+      </div>
+    `;
+  }).join('');
+
+  const reviewsHtml = `
+    <div class="reviews-section">
+      <div class="reviews-header">
+        <div class="reviews-eyebrow">What clients say</div>
+        <h2 class="reviews-title">LinkedIn Recommendations</h2>
+      </div>
+      ${REVIEWS.map((rev, idx) => `
+        <div class="review-card" style="animation-delay: ${(scored.length + idx) * 0.1}s">
+          <div class="review-header">
+            <div class="review-avatar">${rev.initial}</div>
+            <div>
+              <div class="review-name">${rev.name}</div>
+              <div class="review-role">${rev.role}</div>
+            </div>
+            <div class="review-linkedin">${linkedinSvg}</div>
+          </div>
+          ${rev.quotes.map(q => `<p class="review-quote">"${q}"</p>`).join('')}
+        </div>
+      `).join('')}
+    </div>
+  `;
+
+  resultsDiv.innerHTML = resultsHtml + reviewsHtml;
+  resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// Enter key to search
+document.getElementById('query').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    findWorkshops();
+  }
+});
+</script>
+
+</body>
+</html>
